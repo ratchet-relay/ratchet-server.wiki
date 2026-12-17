@@ -11,3 +11,6 @@ Rules for a page:
 | Date | Change | What was measured | Before | After | Machine | Page |
 |---|---|---|---|---|---|---|
 | 2026-12-16 | W3a: run segment writes as runs (PR 295) | `rr_apply_entry`, ns per message, 100 B / 1 KB | 260 / 477 | 254 / 484 (noise) | Mac M5 Pro | [W3a](Bench-W3a-Run-Segment-Writes) |
+| 2026-12-16 | Throughput ceiling of one node (baseline) | batched publish, msg/s, 1 KB / 256 B | - | 202-314k / 567-668k | GCP n2-standard-32 | [Ceiling](Bench-VM-Throughput-Ceiling) |
+| 2026-12-16 | File encryption off against on | node CPU µs per message, 1 KB | 19.5-23.9 | 21.4-26.7 (+4% to +12%) | GCP n2-standard-32 | [Encryption](Bench-VM-Encryption-On-Off) |
+| 2026-12-15 | B282: segment writeback (PR 286) | c64 publish msg/s; p99.9 | 11-32k; 3-9.5 s | 80-94k; 8-42 ms at 8 MB | GCP n2-standard-32 | [B282](Bench-B282-Segment-Writeback) |
