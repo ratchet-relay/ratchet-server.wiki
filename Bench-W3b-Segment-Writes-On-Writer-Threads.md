@@ -1,0 +1,59 @@
+# W3b: segment writes on per-group writer threads
+
+- Change: branch feature/run-segment-writes-on-group-writer-threads (pull request not opened yet), on origin/main f2fccbb.
+- Before and after are the same binary: `rr_bench apply --writers=0` (the apply thread writes, as on main) against `--writers=4`.
+- Date: 2026-12-16
+
+## What could cost more
+Each partition run is copied into a writer's slot ring and handed over with a release store, and the writer reports back through a second ring. Every push wakes the writer with a mutex and a condition variable broadcast. The apply thread keeps the roll decision, the sealed-file hand-off and the visible publication.
+
+## Machine
+Apple M5 Pro (18 cores), 48 GB, macOS 26.6.2, Apple clang 21.0.0, Release build (`-O3`). Load average about 1.0 to 1.6 during the runs. Files on the internal SSD.
+
+## What is measured
+`rr_bench apply` over a fixture of 1 GB of 1 KB values (1,048,576 messages, 10,486 transactions of 100), 8 partitions, 64 MB segments (40 syncs: the rolls and the final sync). One span is measured from the first entry to the end of the final sync, less the reads of the fixture log. With writers on, the time is the apply thread's: what it does, what it waits for, and the final drain and sync. CPU is process-wide, and CPU used during a log read is left out, writer CPU included, so CPU at writers 4 is an undercount.
+
+Rounds run writers 0, 4, 4, 0. Each cell is elapsed ns per message, with CPU (user + sys) ns per message in brackets.
+
+### Encryption on
+
+| Round | writers 0 | writers 4 | writers 4 | writers 0 |
+|---|---|---|---|---|
+| 1 | 843 ns (680 CPU) | 367 ns (650 CPU) | 384 ns (676 CPU) | 777 ns (654 CPU) |
+| 2 | 793 ns (667 CPU) | 373 ns (647 CPU) | 387 ns (657 CPU) | 781 ns (655 CPU) |
+| 3 | 787 ns (655 CPU) | 357 ns (654 CPU) | 363 ns (645 CPU) | 777 ns (655 CPU) |
+
+Mean ns per message: writers 0 793, writers 4 372
+writers 0: (writes, write-bytes, syncs, allocs) = [(83903, 1124159476, 40, 203)]
+writers 4: (writes, write-bytes, syncs, allocs) = [(83903, 1124159476, 40, 183), (83903, 1124159476, 40, 186), (83903, 1124159476, 40, 187), (83903, 1124159476, 40, 188), (83903, 1124159476, 40, 190), (83903, 1124159476, 40, 192)]
+
+### Encryption off
+
+| Round | writers 0 | writers 4 | writers 4 | writers 0 |
+|---|---|---|---|---|
+| 1 | 688 ns (546 CPU) | 548 ns (886 CPU) | 502 ns (850 CPU) | 679 ns (532 CPU) |
+| 2 | 663 ns (542 CPU) | 479 ns (849 CPU) | 488 ns (859 CPU) | 668 ns (537 CPU) |
+| 3 | 674 ns (532 CPU) | 518 ns (876 CPU) | 534 ns (884 CPU) | 665 ns (531 CPU) |
+
+Mean ns per message: writers 0 673, writers 4 511
+writers 0: (writes, write-bytes, syncs, allocs) = [(83903, 1122817284, 40, 187)]
+writers 4: (writes, write-bytes, syncs, allocs) = [(83903, 1122817284, 40, 176), (83903, 1122817284, 40, 177), (83903, 1122817284, 40, 178), (83903, 1122817284, 40, 180), (83903, 1122817284, 40, 181), (83903, 1122817284, 40, 187)]
+
+Writes, write bytes and syncs are the same in every run at both writer counts. Allocs vary at writers 4 because a writer's allocation during a log read (at a roll) is left out with the read.
+
+## Result
+- The apply thread spends 53 percent less time per message with encryption on (793 to 372 ns), and 24 percent less with encryption off (673 to 511 ns). The encryption and the write calls move to the writers.
+- System CPU rises with writers on. Round 2, ns per message: encryption on, sys 283 at writers 0 and 430 at writers 4. Encryption off, sys 278 and 604. The likely causes are the broadcast on every push (about 84,000 runs) and parallel write calls. Not measured further here: wake only a sleeping writer is a candidate for W5, where writer counts are tuned.
+
+## Not measured here
+- Linux, and the VM bench (planned for W5).
+- The server path: in the server tests the writers run in manual mode (no threads), and the threaded server path is first measured at W5.
+
+## Run it again
+Build with `cmake -B build-bench -DRR_TEST_HOOKS=ON -DRR_BENCH=ON -DCMAKE_BUILD_TYPE=Release`, then:
+```
+rr_bench make-fixture --dir=<fixture> --data-size=1GB --message-size=1KB --partitions=8 --segment-size=64MB [--encryption=off]
+rr_bench apply --fixture=<fixture> --dir=<empty work dir> --writers=0 --output=<record.json>
+rr_bench apply --fixture=<fixture> --dir=<empty work dir> --writers=4 --output=<record.json>
+```
+Remove the work folder between runs.
