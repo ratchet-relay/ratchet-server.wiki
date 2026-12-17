@@ -10,6 +10,7 @@ Rules for a page:
 
 | Date | Change | What was measured | Before | After | Machine | Page |
 |---|---|---|---|---|---|---|
+| 2026-12-17 | W4a: checkpoint at the written watermark (PR 305) | Raft-thread time per checkpoint, 2 writers, 64 partitions, 40-80 MB dirty | 213-255 ms | 6-35 us; until saved 198-242 ms | Mac M5 Pro | [W4a](Bench-W4a-Checkpoint-At-Written-Watermark) |
 | 2026-12-16 | W3b: segment writes on writer threads (PR 301) | `rr_bench apply`, 1 KB, enc on / off: whole-run ns per message (apply-thread) | writers 0: 1363 / 1035 (793 / 673) | writers 4: 979 / 905 (372 / 511); CPU up | Mac M5 Pro | [W3b](Bench-W3b-Segment-Writes-On-Writer-Threads) |
 | 2026-12-16 | Issue 226: publish without waiting (PR 298) | one connection, msg/s, 1 KB / 1 MB; reused send buffer | `rrc_publish` 116 / 56 | 16 in flight 602 / 118; reused buffer no gain | Mac M5 Pro | [Issue 226](Bench-226-Publish-Without-Waiting) |
 | 2026-12-16 | W3a: run segment writes as runs (PR 295) | `rr_apply_entry`, ns per message, 100 B / 1 KB | 260 / 477 | 254 / 484 (noise) | Mac M5 Pro | [W3a](Bench-W3a-Run-Segment-Writes) |
