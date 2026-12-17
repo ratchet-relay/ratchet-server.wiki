@@ -1,7 +1,7 @@
 # W3a: run segment writes as runs made on the apply
 
-- Change: [PR 295](https://github.com/ratchet-relay/ratchet-server/pull/295), branch `feature/run-segment-writes-as-queued-runs`
-- Before: origin/main 41ec0d8. After: ab7ea8c.
+- Change: [PR 295](https://github.com/ratchet-relay/ratchet-server/pull/295), merged 2026-12-17
+- Before: origin/main 41ec0d8. After: ab7ea8c, merged as 8b98e8f.
 - Date: 2026-12-16
 
 ## What could cost more
