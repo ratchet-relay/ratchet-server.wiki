@@ -17,9 +17,3 @@ Latest:
 ## Current work
 One node uses about one core today: the Raft thread also writes the segments. The writer stage (W3-W5) moves segment writes, rolls and index work to writer threads per group, then each group gets its own Raft thread. Each step gets a benchmark page.
 
-## In the repository
-- [README](https://github.com/ratchet-relay/ratchet-server#readme): what the broker does, build and first start.
-- [Known limitations](https://github.com/ratchet-relay/ratchet-server/blob/main/KNOWN-LIMITATIONS.md): gaps we know of and accept for now.
-- [Client changes](https://github.com/ratchet-relay/ratchet-server/blob/main/CLIENT-CHANGES.md): every change a client can see.
-- [Contributing](https://github.com/ratchet-relay/ratchet-server/blob/main/CONTRIBUTING.md) and [licensing](https://github.com/ratchet-relay/ratchet-server/blob/main/LICENSING.md).
-- [Issues](https://github.com/ratchet-relay/ratchet-server/issues) and [pull requests](https://github.com/ratchet-relay/ratchet-server/pulls).
