@@ -41,9 +41,31 @@ writers 4: (writes, write-bytes, syncs, allocs) = [(83903, 1122817284, 40, 176),
 
 Writes, write bytes and syncs are the same in every run at both writer counts. Allocs vary at writers 4 because a writer's allocation during a log read (at a roll) is left out with the read.
 
+## Whole run, start to finish
+A second ABBA x3 set (same fixtures, made again) timed each \`rr_bench apply\` process from start to end: process start, the log reads, the apply and the final sync. The log reads (and their decryption) run on the bench's one thread at both writer counts, so this is a fair total, and it is what writer work done during the reads cannot hide from. Cells: whole-run ns per message, with that run's apply-thread ns per message in brackets.
+
+### Encryption on
+
+| Round | writers 0 | writers 4 | writers 4 | writers 0 |
+|---|---|---|---|---|
+| 1 | 1404 (820) | 977 (375) | 950 (351) | 1357 (796) |
+| 2 | 1368 (807) | 984 (384) | 1041 (436) | 1351 (793) |
+| 3 | 1341 (782) | 955 (359) | 965 (367) | 1359 (797) |
+
+### Encryption off
+
+| Round | writers 0 | writers 4 | writers 4 | writers 0 |
+|---|---|---|---|---|
+| 1 | 1050 (674) | 958 (571) | 907 (510) | 1050 (692) |
+| 2 | 1020 (662) | 889 (496) | 909 (516) | 1032 (672) |
+| 3 | 1027 (668) | 890 (501) | 876 (484) | 1031 (672) |
+
+Means, whole run: encryption on 1363 to 979 ns (28 percent less), encryption off 1035 to 905 ns (13 percent less).
+
 ## Result
-- The apply thread spends 53 percent less time per message with encryption on (793 to 372 ns), and 24 percent less with encryption off (673 to 511 ns). The encryption and the write calls move to the writers.
-- System CPU rises with writers on. Round 2, ns per message: encryption on, sys 283 at writers 0 and 430 at writers 4. Encryption off, sys 278 and 604. The likely causes are the broadcast on every push (about 84,000 runs) and parallel write calls. Not measured further here: wake only a sleeping writer is a candidate for W5, where writer counts are tuned.
+- Read the two numbers apart. The apply-thread time is what the Raft thread is freed from; the whole-run time is the end-to-end gain of this bench. The apply-thread time alone overstates the gain, because writer work done while the bench reads the log is not timed.
+- The apply thread spends 53 percent less time per message with encryption on (793 to 372 ns), and 24 percent less with encryption off (673 to 511 ns). The encryption and the write calls move to the writers. The whole run gains 28 and 13 percent: the bench reads and decrypts the log on one thread, which caps it.
+- CPU rises with writers on: with encryption off, about 535 to 865 ns of CPU per message, an undercount at writers 4. System CPU rises the most. Round 2, ns per message: encryption on, sys 283 at writers 0 and 430 at writers 4. Encryption off, sys 278 and 604. The likely causes are the broadcast on every push (about 84,000 runs) and parallel write calls. Not measured further here: wake only a sleeping writer is a candidate for W5, where writer counts are tuned.
 
 ## Not measured here
 - Linux, and the VM bench (planned for W5).
