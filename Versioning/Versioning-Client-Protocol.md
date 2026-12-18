@@ -19,6 +19,8 @@ A node accepts every protocol version of its own major and of the previous major
 
 In 0.x: a 0.3 node accepts 0.2 and 0.3 clients and refuses a 0.1 client with its range.
 
+Across 1.0: the last 0.x release counts as the major before 1.0. A 1.0 node accepts its clients and flags them as deprecated; a 2.0 node refuses them.
+
 ## What a release may change
 
 - **Patch:** nothing.
