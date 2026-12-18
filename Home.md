@@ -14,6 +14,9 @@ Latest:
 - [File encryption on against off](Bench-VM-Encryption-On-Off): +4% to +12% CPU per message.
 - [B282: segment writeback](Bench-B282-Segment-Writeback) (PR 286): the checkpoint freeze is gone.
 
+## Versioning
+How long old files, clients and nodes keep working, and what each release may change: **[Versioning](Versioning)**, with pages for [file formats](Versioning-File-Formats), the [client protocol](Versioning-Client-Protocol), the [node protocol](Versioning-Node-Protocol) and the [LTS lifecycle](Versioning-LTS-Lifecycle).
+
 ## Current work
 One node uses about one core today: the Raft thread also writes the segments. The writer stage (W3-W5) moves segment writes, rolls and index work to writer threads per group, then each group gets its own Raft thread. Each step gets a benchmark page.
 
