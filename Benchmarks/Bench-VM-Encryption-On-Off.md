@@ -1,5 +1,7 @@
 # File encryption on against off
 
+Up: [Benchmarks](Benchmarks)
+
 - What: the cost of `file_encryption_enabled` (AES-256-GCM per block) on the publish path.
 - Date: 2026-12-16. Tree: the PR 286 branch with segment writeback 8 MB / 1 s.
 

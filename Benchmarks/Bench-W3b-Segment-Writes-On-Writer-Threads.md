@@ -1,5 +1,7 @@
 # W3b: segment writes on per-group writer threads
 
+Up: [Benchmarks](Benchmarks)
+
 - Change: [PR 301](https://github.com/ratchet-relay/ratchet-server/pull/301), measured on f2fccbb with the change applied.
 - Before and after are the same binary: `rr_bench apply --writers=0` (the apply thread writes, as on main) against `--writers=4`.
 - Date: 2026-12-16

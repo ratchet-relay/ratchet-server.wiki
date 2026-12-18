@@ -1,5 +1,7 @@
 # B282: write back segments early so checkpoints are short
 
+Up: [Benchmarks](Benchmarks)
+
 - Change: [PR 286](https://github.com/ratchet-relay/ratchet-server/pull/286), issue 282. New settings `[storage] segment_writeback_bytes` (default 8 MB) and `segment_writeback_interval` (default 1 s).
 - Problem before: the checkpoint fsynced every topic segment on the main thread and froze the node for 5 to 11 s.
 - Date: 2026-12-15/16. Tree: the PR 286 branch, built from a source copy (the records say git `unknown`); `0` / `0` is the before state (writeback off).

@@ -1,5 +1,7 @@
 # Issue 300 S5: the consumer batch by pointer
 
+Up: [Benchmarks](Benchmarks)
+
 - Change: [PR 352](https://github.com/ratchet-relay/ratchet-server/pull/352), part of issue 300 (slice S5)
 - Date: 2026-12-18
 

@@ -1,5 +1,7 @@
 # Throughput ceiling of one node (1M msg/s push)
 
+Up: [Benchmarks](Benchmarks)
+
 - Question: how far one standalone node goes with batched 1 KB and 256 B transactions.
 - Date: 2026-12-16. Tree: the PR 286 branch (writeback defaults). `txlog_dir` on its own local SSD volume.
 
