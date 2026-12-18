@@ -10,6 +10,7 @@ Rules for a page:
 
 | Date | Change | What was measured | Before | After | Machine | Page |
 |---|---|---|---|---|---|---|
+| 2026-12-18 | Issue 300 S4: `rrc_publish_poll` gives one answer by pointer (PR 351) | `rr_bench publish --client=library`, client CPU µs per message, 100 B / 1 KB, 1 / 4 connections | 22.96-25.94 | 22.92-25.87; after / before 0.998-1.024 (frames control 0.986-1.025): no change | Mac M5 Pro | [Issue 300 S4](Bench-300-S4-Publish-Poll-By-Pointer) |
 | 2026-12-17 | W4a: checkpoint at the written watermark (PR 305) | Raft-thread time per checkpoint, 2 writers, 64 partitions, 40-80 MB dirty | 203-255 ms | 6-35 us; until saved 198-242 ms | Mac M5 Pro | [W4a](Bench-W4a-Checkpoint-At-Written-Watermark) |
 | 2026-12-16 | W3b: segment writes on writer threads (PR 301) | `rr_bench apply`, 1 KB, enc on / off: whole-run ns per message (apply-thread) | writers 0: 1363 / 1035 (793 / 673) | writers 4: 979 / 905 (372 / 511); CPU up | Mac M5 Pro | [W3b](Bench-W3b-Segment-Writes-On-Writer-Threads) |
 | 2026-12-16 | Issue 226: publish without waiting (PR 298) | one connection, msg/s, 1 KB / 1 MB; reused send buffer | `rrc_publish` 116 / 56 | 16 in flight 602 / 118; reused buffer no gain | Mac M5 Pro | [Issue 226](Bench-226-Publish-Without-Waiting) |
