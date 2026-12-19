@@ -10,6 +10,7 @@ Rules for a page:
 
 | Date | Change | What was measured | Before | After | Machine | Page |
 |---|---|---|---|---|---|---|
+| 2026-12-18 | W5a: wake a writer only when it waits (parked, not merged) | `rr_bench apply`, 1 KB, enc off / on, writers 1/2/4: process CPU ns per message | 898-1804 / 1289-2220 | 898-1802 / 1286-2208: no change; CPU rise is parallel writes, not wakes | Mac M5 Pro | [W5a](Bench-W5a-Wake-Only-A-Waiter) |
 | 2026-12-18 | Issue 300 S5: consumer batch by pointer, ack by sequence (PR 352) | `rr_bench consume`, msg/s and client CPU per message, 100 B / 1 KB backlog, 1 / 4 consumers, server batch / 4,096; live 1 KB latency | 1.08-10.1M msg/s; 79-476 ns/msg | medians -0.6% to +4.3% msg/s, -3.8% to +0.5% CPU, same allocations: no change | Mac M5 Pro | [Issue 300 S5](Bench-300-S5-Consumer-Batch-By-Pointer) |
 | 2026-12-18 | Issue 300 S4: `rrc_publish_poll` gives one answer by pointer (PR 351) | `rr_bench publish --client=library`, client CPU µs per message, 100 B / 1 KB, 1 / 4 connections | 22.96-25.94 | 22.92-25.87; after / before 0.998-1.024 (frames control 0.986-1.025): no change | Mac M5 Pro | [Issue 300 S4](Bench-300-S4-Publish-Poll-By-Pointer) |
 | 2026-12-17 | W4a: checkpoint at the written watermark (PR 305) | Raft-thread time per checkpoint, 2 writers, 64 partitions, 40-80 MB dirty | 203-255 ms | 6-35 us; until saved 198-242 ms | Mac M5 Pro | [W4a](Bench-W4a-Checkpoint-At-Written-Watermark) |
