@@ -1,6 +1,7 @@
 **[Home](Home)**
 
 **[Benchmarks](Benchmarks)**
+- [S2a: store thread per group](Bench-S2a-Store-Thread)
 - [Issue 300 S5: consumer batch by pointer](Bench-300-S5-Consumer-Batch-By-Pointer)
 - [Issue 300 S4: publish poll by pointer](Bench-300-S4-Publish-Poll-By-Pointer)
 - [W4a: checkpoint at the written watermark](Bench-W4a-Checkpoint-At-Written-Watermark)
